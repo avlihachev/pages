@@ -2,7 +2,7 @@
 title: "A season of gardening with a Claude skill, and what I rewrote"
 description: "In March I published a gardening skill for Claude. Then I used it for a whole season in my own garden. The journal turned out to matter more than anything I built around it. Some features died early, and two invented test gardens showed what the March version got wrong."
 date: 2026-12-07
-draft: true
+draft: false
 tags: ["claude-code", "claude-skills", "ai-agents", "gardening"]
 categories: ["posts", "ai-agents"]
 ShowToc: true
@@ -16,17 +16,17 @@ Then I used the whole thing in my own garden from April to November: clay soil, 
 
 ## What I actually used
 
-The journal. It has 73 entries on 45 dates, from 19 April to 23 November. [confirm] I'd expected a log of sowing and harvesting. It wasn't that. Each entry carries one or more labels. 21 entries are marked "decided", 26 "observed" and 20 "planned". Sowings, plantings and harvests together come to 16.
+The journal. It has 73 entries on 45 dates, from 19 April to 23 November. I'd expected a log of sowing and harvesting. It wasn't that. Each entry carries one or more labels. 21 entries are marked "decided", 26 "observed" and 20 "planned". Sowings, plantings and harvests together come to 16.
 
 A typical entry reads more like "don't buy that spray for the chillies, the label rules out plants you eat", with the reason attached. Next spring I won't remember the reason. The file will.
 
 The second thing I used was a task list with windows. There are 171 tasks in the database. 161 have a first and a last sensible day instead of a single due date, and 45 repeat every year. The 29 tasks still open are all dated 2027, so next season's plan already exists, and nobody had to write it in January.
 
-I didn't use the task list daily. The database only has completion dates from mid-August, and since then tasks were closed on 12 different days: seven of them in the last two weeks of August, at the harvest peak, then about once a month, and one big close at the end of the season. [confirm] I sat down when there was something to do and asked what was due.
+I didn't use the task list daily. The database only has completion dates from mid-August, and since then tasks were closed on 12 different days: seven of them in the last two weeks of August, at the harvest peak, then about once a month, and one big close at the end of the season. I sat down when there was something to do and asked what was due.
 
 ## What I built and didn't need
 
-**A morning digest.** The agent sent it at 08:00 every day. It went out 75 times, from 29 March to 20 June, and then I switched it off. [confirm] A garden doesn't change enough overnight to justify a message every morning. When I opened a conversation myself, I already knew what I wanted to ask.
+**A morning digest.** The agent sent it at 08:00 every day. It went out 75 times, from 29 March to 20 June, and then I switched it off. A garden doesn't change enough overnight to justify a message every morning. When I opened a conversation myself, I already knew what I wanted to ask.
 
 **A per-plant event log.** In August I added a table of events per plant. It holds 116 events. 100 of them were written in its first two days, when the table was new and the agent was filling it in. After that came 16 more, and the last one is from 12 September. Everything that mattered was already in the journal, with its reason.
 
@@ -36,7 +36,7 @@ I didn't use the task list daily. The database only has completion dates from mi
 
 None of these lessons is clever. Three of them cost something.
 
-- **Garlic.** The plan said plant 1 to 10 October. October was warm, [confirm] I kept waiting for "a few weeks before the ground freezes", and the garlic went in on 16 November, straight under mulch. That rule hangs on a date nobody knows in advance. The new version uses soil temperature at planting depth as the signal, and it says what to do when the window has already been missed: plant deeper, mulch at once, and late autumn still beats spring.
+- **Garlic.** The plan said plant 1 to 10 October. October was warm, I kept waiting for "a few weeks before the ground freezes", and the garlic went in on 16 November, straight under mulch. That rule hangs on a date nobody knows in advance. The new version uses soil temperature at planting depth as the signal, and it says what to do when the window has already been missed: plant deeper, mulch at once, and late autumn still beats spring.
 - **Gooseberry.** In mid-August the bush stood almost bare. A task to check it for sawfly larvae had been open since 31 July and never ticked. Sawfly is the most likely cause, though leaf spot is still a candidate. Either way, the bush sets next year's flower buds with its leaves in August and September, so a bare August costs the next harvest too.
 - **Tomatoes** flowered and set nothing for weeks. The days were fine. The nights were the problem: by the journal's count, 29 of 55 nights in June and July went below 13°C, and tomato pollen fails below that. The day forecast can look perfect while the night forecast decides the crop.
 - **Potatoes in bags** gave about 3 kg per seed tuber, well above the usual garden figure. That one went right.
