@@ -11,6 +11,8 @@ weight: 3
 ShowToc: true
 ---
 
+*Updated 7 December 2026. After a season in a real garden the skill was rewritten, and this module now describes the new version: your files live in a garden folder outside the skill, onboarding asks three questions, the journal records decisions with their reasons, tasks have windows, and the reference library has ten files. What changed and why: [A season of gardening with a Claude skill, and what I rewrote](/posts/garden-skill-after-a-season/). Modules 3 and 4 still show the original setup, where the agent reads the files from the skill directory.*
+
 Ask Claude Code "when should I start tomato seedlings?" and you'll get a perfectly reasonable, perfectly useless answer. "Generally 6-8 weeks before your last frost date." Thanks, Google could have told me that.
 
 The problem isn't that Claude is wrong. It's that Claude doesn't know *you*. It doesn't know you're in Kokkola, Finland at 63°N, that your last frost date is June 15, that you grow in containers on a south-facing balcony, and that you have grow lights for the long dark spring. With that context, the answer changes completely, and it changes differently for every variety in your collection.
@@ -22,27 +24,33 @@ A skill fixes this. It gives Claude structured domain knowledge that loads autom
 A skill is a directory of markdown files that Claude Code reads when invoked. That's it. No code, no API, no compilation. Just markdown.
 
 ```
-~/.claude/skills/garden/
-├── SKILL.md              # the brain — logic, rules, instructions
-├── profile.md            # your personal parameters
-├── plants.md             # your current plant list with statuses
-├── journal.md            # season log
+~/.claude/skills/garden/        # the skill: same for everyone
+├── SKILL.md                    # the brain: logic, rules, instructions
 └── references/
-    ├── timing.md          # germination temps, sowing lead times
-    ├── containers.md      # volumes, materials, drainage
-    ├── soil.md            # substrates, mixes, pH ranges
-    ├── fertilizers.md     # NPK ratios, feeding schedules
-    ├── pests.md           # identification and treatment
-    ├── pruning.md         # pruning and training by crop
-    └── common-mistakes.md # frequent errors and how to avoid them
+    ├── timing.md               # germination temps, lead times, grow lights, hardening off
+    ├── vegetables.md           # tomato, potato, garlic, peas, beans, bolting
+    ├── berries.md              # currants, gooseberry, raspberry, strawberry
+    ├── fruit-trees.md          # poor fruit set, dieback, young trees
+    ├── pruning.md              # when to prune each fruit, by climate
+    ├── soil.md                 # mixes, clay, mulch, compost
+    ├── fertilizers.md          # what to feed, deficiencies, when to stop
+    ├── pests.md                # pests and diseases, what not to compost
+    ├── containers.md           # sizes, watering, overwintering in pots
+    └── common-mistakes.md      # the mistakes that cost a season
+
+~/garden/                       # your data: a folder you choose
+├── profile.md                  # location, frost dates, units, how you grow
+├── plants.md                   # what grows where
+├── journal.md                  # observed / planned / decided / done
+└── tasks.md                    # jobs with a window, some yearly
 ```
 
-Two types of files:
+Two types of files, in two places:
 
 - **Universal** (`SKILL.md` + `references/`): the skill engine. Same for everyone. Contains gardening logic, formulas, and reference data.
-- **Personal** (`profile.md`, `plants.md`, `journal.md`): your data. Created through an onboarding dialog the first time you use the skill.
+- **Personal** (`profile.md`, `plants.md`, `journal.md`, `tasks.md`): your data, in a folder you pick on first use (`~/garden` by default). The skill remembers the folder in `~/.config/claude-garden/data-path`.
 
-This separation matters. You can share the skill (or publish it on GitHub) without sharing your personal data. And when the skill logic improves, you update the universal files without losing your garden history.
+This separation matters. You can share the skill (or publish it on GitHub) without sharing your personal data. And the personal files sit outside the skill directory on purpose: updating or reinstalling the skill replaces its directory, and a season's journal must not go with it. The first version kept them inside the skill, and that was a mistake.
 
 ## The Key Idea: Parametric Logic
 
@@ -58,6 +66,8 @@ hardening_start = transplant_outdoor - 14 days
 
 Where `N` varies by crop (tomatoes need 8 weeks, basil needs 4), and `last_frost_date` comes from your profile. Move to a different city? Update one field in `profile.md`, and every recommendation recalculates automatically.
 
+A formula alone still misleads in a few places, so the skill checks every computed date against three guards. A sowing date that lands in midwinter darkness needs a grow light, a later sowing or bought plants. A rule that waits for frozen ground never fires where the ground doesn't freeze. And a crop has to fit in the frost-free season.
+
 That gap between "useful tool" and "toy" is exactly what parametric logic closes.
 
 ## Let's Build It
@@ -66,7 +76,7 @@ That gap between "useful tool" and "toy" is exactly what parametric logic closes
 
 Open Claude Code and tell it what we're building:
 
-> "Create a gardening skill in ~/.claude/skills/garden/. It should have a SKILL.md for logic, a references/ directory for domain knowledge, and support personal files (profile.md, plants.md, journal.md) that get created through an onboarding dialog."
+> "Create a gardening skill in ~/.claude/skills/garden/. It should have a SKILL.md for logic and a references/ directory for domain knowledge. Personal files (profile.md, plants.md, journal.md, tasks.md) live in a separate folder the user chooses, default ~/garden, never inside the skill directory."
 
 Claude Code creates the directory structure. Review it, make sure the separation between universal and personal files is there.
 
@@ -82,14 +92,14 @@ This is the core. SKILL.md tells Claude Code *how to behave* when the skill is a
 
 The key sections:
 
-**How this skill works.** On every invocation, read profile.md, plants.md, journal.md. If profile doesn't exist, run onboarding.
+**How this skill works.** On every invocation, find the garden folder (the path in `~/.config/claude-garden/data-path`, else `~/garden`), then read profile.md and tasks.md. If there is no profile, run onboarding.
 
-**Onboarding.** A multi-step dialog that creates your profile. Claude Code asks one question at a time:
-1. Where do you grow? (city, country, latitude)
-2. What's your last frost date? (or hardiness zone, Claude can estimate if you don't know)
-3. What's your setup? (containers, raised beds, greenhouse, open ground)
-4. Do you have grow lights? Indoor space?
-5. Experience level?
+**Onboarding.** A short conversation, not a form. You came with a question, so the skill asks at most three things in one message:
+1. Where do you garden? (town and country, or region)
+2. Your usual last spring frost and first autumn frost, if you know them
+3. What do you grow in? (containers, raised beds, open ground, greenhouse)
+
+Then it asks where to keep the files and answers the question you came with. If you don't know your frost dates, it estimates them from the location and marks them `estimated`. Everything else (soil, grow lights, experience, what's already planted) is picked up from conversation as it comes up. The first version asked a dozen questions before giving a single date, and it felt like a questionnaire.
 
 Each answer feeds into `profile.md`. This file becomes the parameter set that powers all recommendations.
 
@@ -97,29 +107,23 @@ Each answer feeds into `profile.md`. This file becomes the parameter set that po
 
 - *"To calculate indoor sow date: look up the crop's lead time in references/timing.md, subtract that many weeks from the user's last frost date in profile.md."*
 - *"Hardening always starts 14 days before planned transplant date."*
-- *"If the user has grow lights, seedling phase can start 1-2 weeks earlier."*
+- *"If an indoor sowing date falls when the day is shorter than about 10 hours and the user has no grow light, don't give the date alone: offer a light, a later sowing, or bought transplants."*
 
-**Plant management.** How to track plants through their lifecycle:
+**The journal.** Four kinds of entry: `observed`, `planned`, `decided` and `done`. A decision is recorded with its reason and what would reopen it. When you tell Claude "I'll buy pepper plants instead of sowing, my window is too dark," that goes in as a decision, and next spring the skill starts from it instead of deciding again. Over a real season, decisions and observations far outnumbered sowings and harvests. The first version tracked each plant through a status lifecycle (`planned → sown → seedling → … → done`); in practice the journal carried the history and the statuses went stale.
 
-`planned → sown → germinating → seedling → hardening → outdoor → harvesting → done`
+**Tasks with a window.** Advice that implies future work becomes a line in `tasks.md` with a first and a last sensible day, and seasonal jobs (pruning, pest checks, garlic) repeat yearly. When a yearly task is done, next year's copy is created with its window recomputed from the profile.
 
-When you tell Claude "I sowed the Sungold tomatoes today," it updates plants.md and adds a journal entry. When you ask "what should I do this week?", it checks every plant's status against the seasonal formulas and tells you what's next.
-
-**Recommendations engine.** On each invocation, Claude cross-references:
-- Current date vs. seasonal formulas
-- Plant statuses from plants.md
-- Recent journal entries
-- References for specific advice
+**Review on request.** Ask "what's due?" and Claude reads `tasks.md` and answers in three groups: overdue, open now, opening this week. No daily digest: a garden gets reviewed in batches, weekly at the busy times and monthly otherwise.
 
 The prompt to Claude Code for SKILL.md is detailed. You're not asking Claude to "write a skill", you're specifying the behavior:
 
-> "Write SKILL.md for the garden skill. It should: read profile/plants/journal on each invocation, trigger onboarding if profile doesn't exist, use parametric seasonal logic relative to last_frost_date from profile, track plant lifecycle states, maintain a reverse-chronological journal, and generate recommendations by cross-referencing plant status with seasonal formulas."
+> "Write SKILL.md for the garden skill. It should: find the garden folder outside the skill directory, run a three-question onboarding if there is no profile, compute every date from last_frost and first_frost in the profile and check it against light, mild-winter and short-season guards, keep a reverse-chronological journal of observed/planned/decided/done entries with the reason for every decision, keep tasks with a date window and yearly repeat, and give a review of overdue / open now / opening this week on request. Reply in the user's language and units."
 
 Plan mode is your friend here. Claude Code will propose the structure, you review, adjust, approve. Iterate until SKILL.md captures the behavior you want.
 
 ### Step 3: Reference Library
 
-The references/ directory is the skill's knowledge base. Seven files, each covering a domain:
+The references/ directory is the skill's knowledge base. Ten files, each covering a domain. They hold the rules a general answer tends to get wrong. Here are the core ones:
 
 **timing.md.** The most critical reference. Contains:
 - Germination temperature ranges by crop family (tomatoes: 20-25°C, peppers: 25-30°C)
@@ -135,7 +139,9 @@ The references/ directory is the skill's knowledge base. Seven files, each cover
 
 **pests.md.** Aphids, whitefly, spider mites, fungus gnats. Plus diseases: damping off, powdery mildew, blossom end rot. Symptoms, prevention, organic treatment.
 
-**pruning.md** and **common-mistakes.md** round out the library: pruning and training notes by crop, and a checklist of the errors that trip up most container growers.
+**pruning.md.** When to prune each fruit, set out by climate: cold winters, mild wet maritime, dry summer. The first version said "stone fruit: summer only" for everyone. That is right for plum in a wet climate and wrong for peach in a cold one, where it is pruned in spring before bloom. Rules that differ by region need the region in the rule.
+
+**vegetables.md**, **berries.md**, **fruit-trees.md** and **common-mistakes.md** round out the library: crop-specific rules (garlic by whether your ground freezes, bolting, berry pruning by fruiting wood), why a tree flowered and set nothing, and a checklist of the mistakes that cost a season.
 
 For each reference, the prompt is straightforward:
 
@@ -145,58 +151,66 @@ Claude Code generates comprehensive reference files. Review them, check the temp
 
 ### Step 4: User Files (Personalization)
 
-The personal files get created through the onboarding dialog, but they need a defined structure. Tell Claude Code what they should look like:
+The personal files get created in your garden folder during onboarding, but they need a defined structure. Tell Claude Code what they should look like. Keys stay in English; everything else is in the user's language. Dates in files are ISO.
 
-**profile.md:**
+**~/garden/profile.md:**
 ```markdown
-# Garden Profile
+# Garden profile
 
 ## Location
-- City: Kokkola
-- Country: Finland
-- Latitude: 63.84°N
-- Hardiness zone: 4b
-- Last frost date: June 15
-- First frost date: September 20
+- place: Kokkola, Finland
+- latitude: 63.8
+- usda_zone: 4b
+- last_frost: 06-15 (confirmed)
+- first_frost: 09-20 (confirmed)
+- winter_ground: freezes solid
 
-## Growing conditions
-- Format: containers
-- Indoor space: south-facing windowsill + grow lights
-- Grow lights: LED full spectrum, 16h/day
-- Outdoor space: south-facing balcony (6m²)
+## Preferences
+- language: English
+- units: metric
 
-## Experience
-- Level: intermediate
-- Years: 3
+## Growing
+- formats: containers
+- indoor: south windowsill, LED grow light 16h/day
+- greenhouse: none
+- experience: intermediate
+
+## Notes
 ```
 
-**plants.md.** Starts empty, fills up as you add plants:
+`winter_ground` matters more than it looks: garlic, overwintering greens and several pruning rules depend on whether the ground freezes.
+
+**~/garden/plants.md.** Grouped by place, one line per plant, built up from conversation:
 
 ```markdown
-# My Plants — 2026 Season
+# Plants
 
-## Active
-
-### Tomato — Sungold F1
-- Type: indeterminate cherry
-- Container: 20L fabric pot
-- Sown: 2026-04-20
-- Status: seedling
-- Notes: strong growth under lights
+## Balcony, south
+- Tomato 'Sungold' ×2 — 20 L fabric pots, sown 2026-04-20
+- Tomato 'San Marzano' ×1 — sown 2026-04-06
 ```
 
-**journal.md.** Reverse chronological, grows with every action:
+**~/garden/journal.md.** Newest on top. Decisions carry their reason:
 
 ```markdown
-# Garden Journal — 2026
+## 2026-04-20 — done: sowed tomatoes
+Sungold, Black Cherry, San Marzano; 1 seed per cell, seed mix, 22°C, under the light.
+San Marzano seed is 2 years old, sowed extra.
 
-## 2026-04-20
+## 2026-04-02 — decided: buy pepper plants, not sow
+Why: the light shelf is full of tomatoes. Revisit if a second light is bought.
+```
 
-### Sowed tomato seedlings
-- Action: sowed
-- Plants: Sungold F1, Black Cherry, San Marzano
-- Details: 1 seed per cell, seed-starting mix, 22°C, under grow lights
-- Note: San Marzano seeds are 2 years old, added extra seeds as insurance
+**~/garden/tasks.md.** A window and an optional yearly repeat:
+
+```markdown
+# Tasks
+
+## Open
+- [ ] Start hardening off tomatoes | 2026-06-08..2026-06-15
+- [ ] Plant garlic | 2026-10-01..2026-10-10 | yearly
+
+## Done
 ```
 
 ## Testing the Skill
@@ -232,7 +246,7 @@ A skill is the simplest way to make Claude Code useful for a specific domain. No
 What matters:
 - Parametric logic: formulas relative to your conditions, not hardcoded calendars
 - Separation of concerns: universal knowledge (shareable) vs. personal data (private)
-- Living data: plants.md and journal.md evolve as your season progresses
+- Living data: the journal and the task list evolve as your season progresses, in a folder an update never touches
 
 But there's a limitation: the skill knows rules, not reality. It knows tomatoes need 20-25°C to germinate, but it doesn't know that tonight's forecast is -3°C. It can calculate your hardening start date, but it can't tell you if this week is actually warm enough to start.
 
