@@ -5,7 +5,7 @@ date: 2026-03-29
 draft: false
 tags: ["claude-code", "skill", "ai-agent", "course"]
 categories: ["Courses"]
-description: "Create a Claude Code skill that encodes gardening knowledge (frost dates, plant lifecycles, container growing) using parametric logic instead of hardcoded rules."
+description: "Create a Claude Code skill that encodes gardening knowledge (frost dates, a decision journal, tasks with windows, container growing) using parametric logic instead of hardcoded rules."
 series: ["Building an AI Agent with Claude Code"]
 weight: 3
 ShowToc: true
@@ -50,7 +50,7 @@ Two types of files, in two places:
 - **Universal** (`SKILL.md` + `references/`): the skill engine. Same for everyone. Contains gardening logic, formulas, and reference data.
 - **Personal** (`profile.md`, `plants.md`, `journal.md`, `tasks.md`): your data, in a folder you pick on first use (`~/garden` by default). The skill remembers the folder in `~/.config/claude-garden/data-path`.
 
-This separation matters. You can share the skill (or publish it on GitHub) without sharing your personal data. And the personal files sit outside the skill directory on purpose: updating or reinstalling the skill replaces its directory, and a season's journal must not go with it. The first version kept them inside the skill, and that was a mistake.
+This separation matters. You can share the skill (or publish it on GitHub) without sharing your personal data. And the personal files sit outside the skill directory on purpose: a reinstall, or a plugin update that puts each version in a new directory, must not take a season's journal with it. The first version kept them inside the skill, and that was a mistake.
 
 ## The Key Idea: Parametric Logic
 
@@ -59,12 +59,12 @@ Most gardening tools work like a calendar: "Plant tomatoes in May." But May mean
 Our skill doesn't hardcode dates. It uses formulas:
 
 ```
-sow_indoors = last_frost_date - N weeks
-transplant_outdoor = last_frost_date + buffer
-hardening_start = transplant_outdoor - 14 days
+sow_indoors = last_frost - N weeks
+transplant_outdoor = last_frost + 1..2 weeks
+hardening_start = transplant_outdoor - 7..14 days
 ```
 
-Where `N` varies by crop (tomatoes need 8 weeks, basil needs 4), and `last_frost_date` comes from your profile. Move to a different city? Update one field in `profile.md`, and every recommendation recalculates automatically.
+Where `N` varies by crop (tomatoes 6-8 weeks, peppers 8-10), and `last_frost` comes from your profile. Move to a different city? Update one field in `profile.md`, and every recommendation recalculates automatically.
 
 A formula alone still misleads in a few places, so the skill checks every computed date against three guards. A sowing date that lands in midwinter darkness needs a grow light, a later sowing or bought plants. A rule that waits for frozen ground never fires where the ground doesn't freeze. And a crop has to fit in the frost-free season.
 
@@ -106,7 +106,7 @@ Each answer feeds into `profile.md`. This file becomes the parameter set that po
 **Seasonal logic.** The formulas. Expressed as rules, not code:
 
 - *"To calculate indoor sow date: look up the crop's lead time in references/timing.md, subtract that many weeks from the user's last frost date in profile.md."*
-- *"Hardening always starts 14 days before planned transplant date."*
+- *"Hardening off starts 7-14 days before the planned transplant date."*
 - *"If an indoor sowing date falls when the day is shorter than about 10 hours and the user has no grow light, don't give the date alone: offer a light, a later sowing, or bought transplants."*
 
 **The journal.** Four kinds of entry: `observed`, `planned`, `decided` and `done`. A decision is recorded with its reason and what would reopen it. When you tell Claude "I'll buy pepper plants instead of sowing, my window is too dark," that goes in as a decision, and next spring the skill starts from it instead of deciding again. Over a real season, decisions and observations far outnumbered sowings and harvests. The first version tracked each plant through a status lifecycle (`planned → sown → seedling → … → done`); in practice the journal carried the history and the statuses went stale.
@@ -126,12 +126,12 @@ Plan mode is your friend here. Claude Code will propose the structure, you revie
 The references/ directory is the skill's knowledge base. Ten files, each covering a domain. They hold the rules a general answer tends to get wrong. Here are the core ones:
 
 **timing.md.** The most critical reference. Contains:
-- Germination temperature ranges by crop family (tomatoes: 20-25°C, peppers: 25-30°C)
-- Indoor sow lead times (tomatoes: 8 weeks, basil: 4 weeks, peppers: 10 weeks)
-- Grow light parameters (16h/day for seedlings, 25-30cm height, 6500K spectrum)
-- Universal hardening schedule (2-week template: day 1-3 shade 2h, day 4-6 partial sun 3h...)
+- Germination temperatures by crop (tomatoes: 22-25°C, peppers: 25-28°C)
+- Indoor sow lead times (tomatoes: 6-8 weeks, basil: 4-6 weeks, peppers: 8-10 weeks)
+- Grow light parameters (14-16h/day, 25-40cm above the tops, on from the day seedlings emerge)
+- Hardening schedule (7-14 days: days 1-3 an hour or two in shelter, days 4-7 three to five hours in filtered sun...)
 
-**containers.md.** Recommended volumes by crop (tomatoes: 15-25L, herbs: 3-5L), materials (fabric vs. plastic vs. clay), drainage requirements, insulation for cold nights.
+**containers.md.** Recommended volumes by crop (indeterminate tomatoes: 15-20L, single herbs: 1-3L), materials (fabric vs. plastic vs. clay), drainage requirements, insulation for cold nights.
 
 **soil.md.** Substrate types and recipes. Seed-starting mix vs. potting mix. Components: perlite, vermiculite, peat, coir. pH ranges by crop. When to replace substrate.
 
@@ -187,7 +187,7 @@ The personal files get created in your garden folder during onboarding, but they
 
 ## Balcony, south
 - Tomato 'Sungold' ×2 — 20 L fabric pots, sown 2026-04-20
-- Tomato 'San Marzano' ×1 — sown 2026-04-06
+- Tomato 'San Marzano' ×1 — 20 L fabric pot, sown 2026-04-20
 ```
 
 **~/garden/journal.md.** Newest on top. Decisions carry their reason:
@@ -229,13 +229,9 @@ Generic. Could be anyone, anywhere.
 
 > "When should I start tomato seedlings?"
 
-Claude: "Based on your profile (Kokkola, last frost June 15), here's the schedule for your tomatoes:
+Claude: "Based on your profile (Kokkola, last frost 15 June), sow your tomatoes indoors **20 April-4 May 2026**, 6 to 8 weeks before the last frost. Sungold, Black Cherry and San Marzano can all go in on 20 April under your light; earlier isn't better, an overgrown seedling crops later than a young one.
 
-- **San Marzano** (10-week lead time): Start **April 6** under grow lights
-- **Sungold F1** (8-week lead time): Start **April 20** under grow lights
-- **Black Cherry** (8-week lead time): Start **April 20** under grow lights
-
-Hardening starts June 1 for all varieties. Begin with 2 hours of shade on the balcony, increase gradually. Your journal shows last year's Sungold did well with an April 18 start, so April 20 is safe."
+Start hardening off around **8-15 June**: an hour or two in shelter on the balcony at first, more each day. Plant out **22-29 June**, and only once nights stay above 10°C. Your journal says last year's Sungold did well from an 18 April sowing, so 20 April is safe. I've added both to your tasks."
 
 Same question, completely different answer. Claude now knows your location, your varieties, your setup, and your history.
 
