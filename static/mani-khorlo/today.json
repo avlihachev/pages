@@ -1,7 +1,7 @@
 {
   "date": "2026-12-21",
-  "for": "IT admins reinstalling Windows 11 just to get Windows Update working again",
-  "why": "Microsoft says an earlier update broke Windows Update on some PCs (error 0x800f081f), and a reinstall may be the only fix.",
-  "source": "https://www.windowslatest.com/2026/12/18/microsoft-warns-users-to-reinstall-windows-11-after-an-update-bug-accidentally-blocks-security-updates-since-december/",
-  "t0": 1797868516909
+  "for": "Drupal site admins still patching the exploited JSON:API core flaw",
+  "why": "Drupal confirmed attacks on CVE-2026-154269, a core JSON:API access bypass, and shipped fixes for four branches, including end-of-life 10.",
+  "source": "https://thehackernews.com/2026/12/drupal-warns-of-actively-exploited.html",
+  "t0": 1797868599589
 }
