@@ -182,13 +182,15 @@ try{
 }catch(e){}
 const hot=window.claude?.hot;
 const fmt=n=>n.toLocaleString('en-US');
+const big=new Intl.NumberFormat('en-US',{notation:'compact',maximumFractionDigits:2});
+const short=n=>n<1e6?fmt(n):big.format(n);
 const deg=(now=Date.now())=>s.base+(s.on?Math.max(0,now-s.t0)/1000*360/PERIOD:0);
 const save=()=>{s.seen=Date.now();try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
 const when=t=>{const d=new Date(t);return d.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})+', '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})};
 
 function paint(){
   const g=deg(),r=Math.floor(g/360);
-  const put=(id,v)=>($(id).textContent=fmt(v)).length;
+  const put=(id,v)=>{const e=$(id);e.title=fmt(v);return (e.textContent=short(v)).length};
   const n=Math.max(3,put('revs',r),put('mantras',r*PER),put('sticks',Math.floor(g/360*PERIOD/STICK)));
   document.querySelector('.nums').style.setProperty('--n',n);
   $('since').textContent=s.since?'Counting since '+when(s.since)+(s.on?'':' · stopped'):'Not started yet.';
