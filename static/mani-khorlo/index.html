@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mani Khorlo</title>
-<meta name="claude:search" content="A tongue-in-cheek digital prayer wheel on burgundy velvet: a gold disc with a pink lotus spins clockwise while the mantra om mani padme hum runs around its rim in Tibetan script, beside a kitsch altar with a golden Buddha, lotuses and incense. You type who the turns are dedicated to, and counters tally turns, mantras and virtual incense sticks while the page is open. Also known as a mani wheel, mani khorlo, Tibetan prayer wheel.">
+<meta name="claude:search" content="A tongue-in-cheek digital prayer wheel on burgundy velvet: a gold disc with a pink lotus spins clockwise while the mantra om mani padme hum runs around its rim in Tibetan script, beside a kitsch altar with a golden Buddha, lotuses and incense. You type who the turns are dedicated to, press Spin, and counters tally turns, mantras and virtual incense sticks until you stop it, even while the page is closed. Also known as a mani wheel, mani khorlo, Tibetan prayer wheel.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Noto+Serif+Tibetan:wght@400;600&family=Onest:wght@400;600&display=swap" rel="stylesheet">
@@ -57,6 +57,8 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--pink);outline-o
 button{font:inherit;font-size:16px;font-weight:600;min-height:44px;padding:10px 22px;border-radius:999px;border:0;background:linear-gradient(180deg,var(--gold2),var(--gold) 55%,#b07a20);color:#3a0610;cursor:pointer}
 button.ghost{background:transparent;color:var(--gold2);border:1px solid var(--gold)}
 .note{font-size:14px;color:var(--soft);margin:12px 0 0}
+.back{margin:0 0 12px;padding:10px 14px;border:1px solid var(--gold);border-radius:10px;color:var(--gold2);background:rgb(42 4 13/.6)}
+.back[hidden]{display:none}
 
 .lotusline{display:flex;justify-content:center;padding:6px 16px;background:var(--deep)}
 .lotusline svg{width:min(560px,100%);height:auto}
@@ -115,10 +117,11 @@ footer{font-size:14px;color:var(--soft);background:var(--deep)}
           <div class="num"><b class="gold" id="mantras">0</b><span>mantras</span></div>
           <div class="num"><b class="gold" id="sticks">0</b><span>incense sticks</span></div>
         </div>
+        <p class="back" id="back" hidden></p>
         <p class="since" id="since"></p>
         <p class="ded" id="ded"></p>
         <div class="btns">
-          <button id="toggle" type="button">Stop</button>
+          <button id="toggle" type="button">Spin</button>
           <button id="reset" class="ghost" type="button">Start over</button>
         </div>
         <p class="note" id="note"></p>
@@ -162,7 +165,7 @@ $('line1').innerHTML=line;$('line2').innerHTML=line;
 
 const how=[
   ['Clockwise only','Seen from above, the wheel follows the sun, as it should. One turn takes 2.4 seconds.'],
-  ['Real time only','When the tab is hidden or closed, the wheel stands still. No turns are credited retroactively, not even for an extra fee.'],
+  ['Turns while you are away','Nothing spins until you press Spin. After that the wheel keeps turning until you stop it, tab open or not. Come back later to see what it made without you.'],
   ['Dedication','The merit goes to someone else and to all sentient beings. The name and the count stay in this browser only.'],
   ['Incense','One virtual stick burns for about 40 minutes of spinning. No smoke, and the fire alarm stays calm.']
 ];
@@ -170,50 +173,71 @@ $('how').innerHTML=how.map(([t,p])=>`<li>${mini}<div><b>${t}</b><p>${p}</p></div
 $('scroll').textContent=Array(PER).fill(M).join('། ')+'།';
 
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
-let s={who:'',deg:0,since:Date.now(),on:true};
-try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&typeof v.deg==='number')s={...s,...v}}catch(e){}
+let s={v:2,who:'',base:0,t0:0,on:false,since:null,seen:0};
+try{
+  const v=JSON.parse(localStorage.getItem(KEY));
+  if(v&&v.v===2)s={...s,...v};
+  else if(v&&typeof v.deg==='number')s={...s,who:v.who||'',base:v.deg,since:v.since||null};
+}catch(e){}
 const hot=window.claude?.hot;
 const fmt=n=>n.toLocaleString('en-US');
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
+const deg=(now=Date.now())=>s.base+(s.on?Math.max(0,now-s.t0)/1000*360/PERIOD:0);
+const save=()=>{s.seen=Date.now();try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
+const when=t=>{const d=new Date(t);return d.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})+', '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})};
 
 function paint(){
-  const r=Math.floor(s.deg/360);
+  const g=deg(),r=Math.floor(g/360);
   $('revs').textContent=fmt(r);
   $('mantras').textContent=fmt(r*PER);
-  $('sticks').textContent=fmt(Math.floor(s.deg/360*PERIOD/STICK));
-  const d=new Date(s.since);
-  $('since').textContent='Counting since '+d.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})+', '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+  $('sticks').textContent=fmt(Math.floor(g/360*PERIOD/STICK));
+  $('since').textContent=s.since?'Counting since '+when(s.since)+(s.on?'':' · stopped'):'Not started yet.';
   const who=s.who.trim();
   $('ded').textContent='May the merit of these turns go to '+(who?who+' and ':'')+'all sentient beings.';
   $('toggle').textContent=s.on?'Stop':'Spin';
   $('note').textContent=reduce.matches
-    ?'Motion is off in your system settings; turns still count while the page is visible.'
-    :'Spins and counts only while the page is open and visible.';
+    ?'Motion is off in your system settings; the turns still count.'
+    :s.on?'Keeps turning until you stop it, even with the page closed.':'Press Spin to start. Once started, the wheel keeps turning even with the page closed.';
 }
-function turn(){rot.style.transform=reduce.matches?'':`rotate(${(s.deg%360).toFixed(2)}deg)`}
+function turn(){rot.style.transform=reduce.matches?'':`rotate(${(deg()%360).toFixed(2)}deg)`}
 
-let last=null,lastSave=0,lastSec=-1;
+let lastSave=0,lastRev=-1;
 function tick(t){
-  if(last!==null&&s.on&&!document.hidden){
-    const dt=Math.min((t-last)/1000,0.25);
-    s.deg+=dt*360/PERIOD;
+  if(s.on&&!document.hidden){
     turn();
-    const r=Math.floor(s.deg/360);
-    if(r!==lastSec){lastSec=r;paint()}
+    const r=Math.floor(deg()/360);
+    if(r!==lastRev){lastRev=r;paint()}
     if(t-lastSave>2000){save();lastSave=t}
   }
-  last=t;requestAnimationFrame(tick);
+  requestAnimationFrame(tick);
+}
+
+function welcome(){
+  if(!s.on||!s.seen)return;
+  const now=Date.now(),from=Math.max(s.seen,s.t0);
+  if(now-from<60000)return;
+  const n=Math.floor((now-from)/1000/PERIOD);
+  $('back').textContent=`While you were away, the wheel made ${fmt(n)} turns: ${fmt(n*PER)} mantras.`;
+  $('back').hidden=false;
 }
 
 const start=d=>{
-  if(d&&typeof d.deg==='number'&&d.deg>=s.deg)s={...s,...d};
-  $('who').value=s.who;paint();turn();requestAnimationFrame(tick);
+  if(d&&d.v===2&&(d.seen||0)>=(s.seen||0))s={...s,...d};
+  $('who').value=s.who;welcome();paint();turn();save();requestAnimationFrame(tick);
 };
 hot?.snapshot(()=>s);
 $('who').addEventListener('input',e=>{s.who=e.target.value;paint();save()});
-$('toggle').addEventListener('click',()=>{s.on=!s.on;paint();save()});
-$('reset').addEventListener('click',()=>{s.deg=0;s.since=Date.now();s.on=true;turn();paint();save()});
-document.addEventListener('visibilitychange',()=>{last=null;save()});
+$('toggle').addEventListener('click',()=>{
+  const now=Date.now();
+  if(s.on){s.base=deg(now);s.on=false}
+  else{s.t0=now;s.on=true;if(!s.since)s.since=now}
+  $('back').hidden=true;turn();paint();save();
+});
+$('reset').addEventListener('click',()=>{
+  const now=Date.now();
+  s.base=0;s.t0=now;s.since=s.on?now:null;
+  $('back').hidden=true;lastRev=-1;turn();paint();save();
+});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)paint();save()});
 reduce.addEventListener('change',()=>{turn();paint()});
 hot?.ready?hot.ready(start):start(hot?.data);
 }
