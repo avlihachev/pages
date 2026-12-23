@@ -56,7 +56,7 @@ jobs:
       - name: Setup Hugo
         uses: peaceiris/actions-hugo@v3 # Uses the latest v3.x release of this action
         with:
-          hugo-version: "latest" # Specify your desired Hugo version here, or 'latest'
+          hugo-version: "0.172.4" # pinned: 0.173 removed languageCode and .Language.LanguageCode that the config and PaperMod use
           extended: true # Most themes require the extended version for SASS/SCSS support
 
       # Optional: Install Dart Sass Embedded if your theme requires it and it's not handled by Hugo's embedded Dart Sass
