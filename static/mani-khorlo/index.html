@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mani Khorlo</title>
-<meta name="description" content="A tongue-in-cheek prayer wheel that turns by itself. Every morning Claude reads the tech news and picks who gets the merit.">
+<meta name="description" content="A tongue-in-cheek prayer wheel on burgundy velvet. Press Spin and it keeps turning with the tab closed; come back to see how many turns it made without you.">
 <link rel="canonical" href="https://lihachev.pro/mani-khorlo/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://lihachev.pro/mani-khorlo/">
-<meta property="og:title" content="Mani Khorlo, the first AI-powered prayer wheel">
-<meta property="og:description" content="A tongue-in-cheek prayer wheel that turns by itself. Every morning Claude reads the tech news and picks who gets the merit.">
+<meta property="og:title" content="Mani Khorlo, a prayer wheel that turns while you are away">
+<meta property="og:description" content="A tongue-in-cheek prayer wheel on burgundy velvet. Press Spin and it keeps turning with the tab closed; come back to see how many turns it made without you.">
 <meta property="og:image" content="https://lihachev.pro/mani-khorlo/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="A gold prayer wheel with a pink lotus beside a kitsch altar with a golden Buddha">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Mani Khorlo, the first AI-powered prayer wheel">
-<meta name="twitter:description" content="A tongue-in-cheek prayer wheel that turns by itself. Every morning Claude reads the tech news and picks who gets the merit.">
+<meta name="twitter:title" content="Mani Khorlo, a prayer wheel that turns while you are away">
+<meta name="twitter:description" content="A tongue-in-cheek prayer wheel on burgundy velvet. Press Spin and it keeps turning with the tab closed; come back to see how many turns it made without you.">
 <meta name="twitter:image" content="https://lihachev.pro/mani-khorlo/og.jpg">
 <meta name="claude:search" content="A tongue-in-cheek digital prayer wheel on burgundy velvet: a gold disc with a pink lotus spins clockwise while the mantra om mani padme hum runs around its rim in Tibetan script, beside a kitsch altar with a golden Buddha, lotuses and incense. You type who the turns are dedicated to, press Spin, and counters tally turns, mantras and virtual incense sticks until you stop it, even while the page is closed. Also known as a mani wheel, mani khorlo, Tibetan prayer wheel.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -73,14 +73,7 @@ button{font:inherit;font-size:16px;font-weight:600;min-height:44px;padding:10px 
 button.ghost{background:transparent;color:var(--gold2);border:1px solid var(--gold)}
 .note{font-size:14px;color:var(--soft);margin:12px 0 0}
 .back{margin:0 0 12px;padding:10px 14px;border:1px solid var(--gold);border-radius:10px;color:var(--gold2);background:rgb(42 4 13/.6)}
-.back[hidden],.agent[hidden]{display:none}
-.agent{margin:0 0 22px;padding:14px 16px;border:1px solid var(--gold);border-radius:12px;background:rgb(42 4 13/.6)}
-.agent p{margin:0}
-.agent .ah{font-size:14px;color:var(--soft);margin-bottom:4px}
-.agent .af{font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;font-size:26px;line-height:1.15;color:var(--gold2)}
-.agent .aw{font-size:15px;color:var(--soft);margin-top:6px}
-.agent .aw a{color:var(--pink)}
-.agent .ar{font-size:15px;color:var(--gold);margin-top:8px;font-variant-numeric:tabular-nums}
+.back[hidden]{display:none}
 
 .lotusline{display:flex;justify-content:center;padding:6px 16px;background:var(--deep)}
 .lotusline svg{width:min(560px,100%);height:auto}
@@ -132,12 +125,6 @@ footer{font-size:14px;color:var(--soft);background:var(--deep)}
       <div>
         <h1 class="gold serif">Mani Khorlo</h1>
         <p class="sub">Prays for you while you are busy. Every turn reads the whole scroll inside: <span class="tib">ཨོཾ་མ་ཎི་པདྨེ་ཧཱུྃ</span> 108 times.</p>
-        <div class="agent" id="agent" hidden aria-live="polite">
-          <p class="ah" id="agHead"></p>
-          <p class="af" id="agFor"></p>
-          <p class="aw"><span id="agWhy"></span> <a id="agSrc" target="_blank" rel="noopener">Source</a></p>
-          <p class="ar" id="agRun"></p>
-        </div>
         <label for="who">Dedicate the turns to</label>
         <input id="who" autocomplete="off" placeholder="A name, or “all sentient beings”">
         <div class="nums">
@@ -173,7 +160,7 @@ footer{font-size:14px;color:var(--soft);background:var(--deep)}
   <ol id="how"></ol>
 </div></section>
 
-<footer class="band"><div class="wrap">The prayer wheel was an autonomous agent long before language models: no prompt, no tokens, no subscription. Now it has a language model anyway, for the one part a wheel cannot do: the intention. The altar and the disc were drawn by an image model. The incense is virtual, so the neighbours have nothing to complain about.</div></footer>
+<footer class="band"><div class="wrap">The prayer wheel was an autonomous agent long before language models: no prompt, no tokens, no subscription. The altar and the disc were drawn by an image model. The incense is virtual, so the neighbours have nothing to complain about.</div></footer>
 </main>
 
 <script>
@@ -195,7 +182,6 @@ const how=[
   ['Clockwise only','Seen from above, the wheel follows the sun, as it should. One turn takes 2.4 seconds.'],
   ['Turns while you are away','Nothing spins until you press Spin. After that the wheel keeps turning until you stop it, tab open or not. Come back later to see what it made without you.'],
   ['Dedication','The merit goes to someone else and to all sentient beings. The name and the count stay in this browser only.'],
-  ['Chosen by Claude','Every morning Claude reads the tech news and picks who needs the merit most, then starts its own wheel for them. Leave the name empty and your turns join its dedication.'],
   ['Incense','One virtual stick burns for about 40 minutes of spinning. No smoke, and the fire alarm stays calm.']
 ];
 $('how').innerHTML=how.map(([t,p])=>`<li>${mini}<div><b>${t}</b><p>${p}</p></div></li>`).join('');
@@ -222,34 +208,13 @@ function paint(){
   const n=Math.max(3,put('revs',r),put('mantras',r*PER),put('sticks',Math.floor(g/360*PERIOD/STICK)));
   document.querySelector('.nums').style.setProperty('--n',n);
   $('since').textContent=s.since?'Counting since '+when(s.since)+(s.on?'':' · stopped'):'Not started yet.';
-  const who=s.who.trim()||(ag?ag.for:'');
+  const who=s.who.trim();
   $('ded').textContent='May the merit of these turns go to '+(who?who+' and ':'')+'all sentient beings.';
   $('toggle').textContent=s.on?'Stop':'Spin';
   $('note').textContent=reduce.matches
     ?'Motion is off in your system settings; the turns still count.'
     :s.on?'Keeps turning until you stop it, even with the page closed.':'Press Spin to start. Once started, the wheel keeps turning even with the page closed.';
 }
-let ag=null;
-const day=(t=Date.now())=>new Date(t).toLocaleDateString('sv-SE');
-function paintAgent(){
-  if(!ag)return;
-  const n=Math.floor((Date.now()-ag.t0)/1000/PERIOD);
-  $('agRun').textContent=`Claude's wheel: ${fmt(n)} turns, ${short(n*PER)} mantras since ${new Date(ag.t0).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}`;
-}
-fetch('today.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(d=>{
-  if(!d||typeof d.for!=='string'||typeof d.t0!=='number')return;
-  const fresh=d.date===day()?'Today':d.date===day(Date.now()-864e5)?'Yesterday':'';
-  if(!fresh)return;
-  ag=d;
-  $('agHead').textContent=`${fresh}'s dedication, chosen by Claude at ${new Date(d.t0).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}`;
-  $('agFor').textContent=d.for;
-  $('agWhy').textContent=d.why||'';
-  const a=$('agSrc');
-  if(/^https:\/\//.test(d.source||''))a.href=d.source;else a.remove();
-  $('who').placeholder='Leave empty to join Claude’s dedication';
-  $('agent').hidden=false;
-  paintAgent();paint();setInterval(paintAgent,1000);
-}).catch(()=>{});
 function turn(){rot.style.transform=reduce.matches?'':`rotate(${(deg()%360).toFixed(2)}deg)`}
 
 let lastSave=0,lastRev=-1;
